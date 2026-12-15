@@ -568,16 +568,18 @@ async function initStage(onProgress) {
   };
   const at = (z) => camPath.getPointAt(tAtZ(z));
 
-  /* --- niť: vlní sa okolo dráhy kamery --- */
-  const threadPts = [];
-  for (let i = 0; i <= 900; i++) {
-    const t = i / 900;
-    const p = camPath.getPointAt(t);
-    threadPts.push(V(p.x + 2.1 * Math.sin(t * TAU * 6.5), p.y - 1.35 + .8 * Math.sin(t * TAU * 4 + 1.2), p.z));
-  }
-  const threadCurve = new THREE.CatmullRomCurve3(threadPts);
-  const threadGeo = new THREE.TubeGeometry(threadCurve, 2600, .032, 6, false);
-  const threadCore = new THREE.TubeGeometry(threadCurve, 2600, .012, 5, false);
+  /* --- niť: hladká krivka pod stanicami (nikdy cez ne) --- */
+  // [z, x, y] — vedie pod/okolo každej stanice, len mierne vlnenie
+  const THREAD_KEYS = [
+    [16, -2.2, -3.4], [4, -2.8, -3.6], [-6, -3.1, -3.7], [-16, -1.4, -4.0], [-28, .9, -4.3],
+    [-40, .4, -4.6], [-50, -.4, -4.7], [-60, .2, -4.3], [-71, .8, -4.1], [-81, -.8, -4.1],
+    [-91, .8, -4.1], [-101, -.8, -4.1], [-111, .8, -4.1], [-121, 0, -4.7], [-131, .5, -5.5],
+    [-145, -.5, -5.6], [-159, .4, -5.5], [-168, 0, -4.6], [-176, .6, -4.2], [-186, -.6, -4.2],
+    [-198, 0, -4.8], [-210, .6, -6.0], [-222, 0, -6.5], [-240, -.8, -6.8],
+  ];
+  const threadCurve = new THREE.CatmullRomCurve3(THREAD_KEYS.map(([z, x, y]) => V(x, y, z)), false, 'centripetal');
+  const threadGeo = new THREE.TubeGeometry(threadCurve, 3000, .032, 8, false);
+  const threadCore = new THREE.TubeGeometry(threadCurve, 3000, .012, 6, false);
   const thread = new THREE.Mesh(threadGeo, new THREE.MeshBasicMaterial({ color: ORANGE }));
   const core = new THREE.Mesh(threadCore, new THREE.MeshBasicMaterial({ color: HOT }));
   scene.add(thread, core);
@@ -678,43 +680,19 @@ async function initStage(onProgress) {
   face.group.position.copy(at(FACE_Z)).add(V(-(177 - 338) / 100, (300 - 480) / 100, 0));
   scene.add(face.group);
 
-  /* --- STANICA 2: garážová brána + fotka za ňou --- */
-  const DOOR_Z = -42;
-  const door = new THREE.Group();
-  door.position.copy(at(DOOR_Z)).add(V(0, .4, 0));
-  scene.add(door);
-  const DW = 7.4; const DH = 5.2;
-  const frame = new THREE.Mesh(tube([V(-DW / 2, -DH / 2, 0), V(-DW / 2, DH / 2, 0), V(DW / 2, DH / 2, 0), V(DW / 2, -DH / 2, 0)], .045), new THREE.MeshBasicMaterial({ color: ORANGE }));
-  door.add(frame);
-  const clipTop = new THREE.Plane(V(0, -1, 0), 0); // nič nad hornou hranou rámu
-  const slats = new THREE.Group();
-  const SL = 7;
-  for (let i = 0; i < SL; i++) {
-    const slat = new THREE.Mesh(new THREE.BoxGeometry(DW - .1, DH / SL - .03, .08),
-      new THREE.MeshBasicMaterial({ color: i % 2 ? 0x221e27 : 0x29242f, clippingPlanes: [clipTop] }));
-    slat.position.y = DH / 2 - (i + .5) * (DH / SL);
-    slats.add(slat);
-  }
-  const sign = (() => {
-    const c = document.createElement('canvas'); c.width = 1024; c.height = 256;
-    const x = c.getContext('2d');
-    x.fillStyle = '#131015'; x.fillRect(0, 0, 1024, 256);
-    x.strokeStyle = '#fe6a00'; x.lineWidth = 10; x.strokeRect(8, 8, 1008, 240);
-    for (let i = -2; i < 40; i++) { x.fillStyle = '#fe6a00'; x.beginPath(); x.moveTo(i * 40, 22); x.lineTo(i * 40 + 20, 22); x.lineTo(i * 40 + 34, 44); x.lineTo(i * 40 + 14, 44); x.fill(); x.beginPath(); x.moveTo(i * 40, 212); x.lineTo(i * 40 + 20, 212); x.lineTo(i * 40 + 34, 234); x.lineTo(i * 40 + 14, 234); x.fill(); }
-    x.font = '800 104px Dosis'; x.fillStyle = '#fe6a00'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    x.fillText('IDEAS IN PROGRESS', 512, 132);
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace;
-    return new THREE.Mesh(new THREE.PlaneGeometry(3.6, .9), new THREE.MeshBasicMaterial({ map: tex, clippingPlanes: [clipTop] }));
-  })();
-  sign.position.set(0, .1, .06);
-  slats.add(sign);
-  door.add(slats);
+  /* --- STANICA 2: veľká šošovka s fotkou garáže, kamera do nej vletí --- */
+  const ROOM_Z = -48;
+  const RW = 5.4; const RH = 7.2;
+  const roomG = new THREE.Group();
+  roomG.position.copy(at(ROOM_Z)).add(V(0, .3, 0));
+  roomG.add(lensRing(RW, RH, .045, ORANGE));
   let room = null;
   if (photo) {
-    room = new THREE.Mesh(new THREE.PlaneGeometry(11, 11 / IMG_A), new THREE.MeshBasicMaterial({ map: photo, color: 0xa9a29a, transparent: true }));
-    room.position.copy(at(DOOR_Z - 9)).add(V(0, .6, 0));
-    scene.add(room);
+    room = lensFill(RW - .1, RH - .1, crop(.5, .5, 1, RW / RH), 0xa9a29a);
+    room.position.z = -.01;
+    roomG.add(room);
   }
+  scene.add(roomG);
 
   /* --- STANICA 3: šesť šošoviek so zónami --- */
   const ZONE_Z = [-66, -76, -86, -96, -106, -116];
@@ -833,10 +811,26 @@ async function initStage(onProgress) {
   };
 
   /* --- úvod: niť a tvár sa „nakreslia“ --- */
+  // niť siaha vždy len po najbližšiu stanicu pred kamerou → nikdy nepretína scény,
+  // a ako kamera letí ďalej, dorastá k ďalšej
+  const TLUT = [];
+  for (let i = 0; i <= 1500; i++) { const u = i / 1500; TLUT.push([threadCurve.getPointAt(u).z, u]); }
+  const uAtThreadZ = (z) => {
+    if (z >= TLUT[0][0]) return 0;
+    if (z <= TLUT[TLUT.length - 1][0]) return 1;
+    let lo = 0; let hi = TLUT.length - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (TLUT[mid][0] > z) lo = mid; else hi = mid; }
+    const [z0, u0] = TLUT[lo]; const [z1, u1] = TLUT[hi];
+    return lerp(u0, u1, (z - z0) / (z1 - z0));
+  };
+  const STOPS = [FACE_Z, ROOM_Z, ...ZONE_Z, ...YEAR_Z, ...STEP_Z, END_Z];
+  const revealFor = (camZ) => { const s = STOPS.find((z) => z < camZ - .5); return (s ?? END_Z) + 1.5; };
+  let revealZ = revealFor(cameraFor(currentG()).z);
   const drawState = { thread: reduceMotion ? 1 : 0, face: reduceMotion ? 1 : 0 };
   const applyDraw = () => {
-    threadGeo.setDrawRange(0, Math.floor(threadGeo.index.count * drawState.thread / 3) * 3);
-    threadCore.setDrawRange(0, Math.floor(threadCore.index.count * drawState.thread / 3) * 3);
+    const u = uAtThreadZ(revealZ) * drawState.thread;
+    const cut = (geo) => geo.setDrawRange(0, Math.floor(geo.parameters.tubularSegments * u) * geo.parameters.radialSegments * 6);
+    cut(threadGeo); cut(threadCore);
     face.meshes.forEach((m) => m.geometry.setDrawRange(0, Math.floor(m.geometry.index.count * drawState.face / 3) * 3));
   };
   applyDraw();
@@ -864,6 +858,11 @@ async function initStage(onProgress) {
     if (reduceMotion) cam.look.copy(lookTarget); else cam.look.lerp(lookTarget, .08);
     camera.lookAt(cam.look);
 
+    // niť dorastá k ďalšej stanici
+    const rz = revealFor(cam.z);
+    revealZ = reduceMotion ? rz : revealZ + (rz - revealZ) * .06;
+    applyDraw();
+
     // 0–1: tvár sa rozpadne na dve g a znovu spojí
     // koniec kapitoly 0: tvár sa rozpadne; kapitola 1: g sa k sebe otočia a spoja
     const p1 = g >= 1 && g < 2 ? g - 1 : (g >= 2 ? 1 : 0);
@@ -889,12 +888,9 @@ async function initStage(onProgress) {
     face.pupilL.scale.multiplyScalar(shrink); face.pupilR.scale.multiplyScalar(shrink);
     endFace.smile.scale.set(1, g >= 7 || wink ? 1.35 : 1, 1);
 
-    // 2: lamely brány sa zroluju hore, za nimi fotka garáže
-    const d = g < 2 ? 0 : g >= 3 ? 1 : smooth(range(g - 2, .12, .62));
-    clipTop.constant = door.position.y + DH / 2;
-    slats.position.y = d * (DH + .3);
+    // 2: fotka garáže zmizne, keď cez ňu kamera preletí
     if (room) {
-      const dist = room.position.z - camera.position.z;
+      const dist = roomG.position.z - camera.position.z;
       room.material.opacity = clamp(1 - range(dist, -2.5, 1.5), 0, 1) * (g < 4 ? 1 : 0);
       room.visible = room.material.opacity > .01;
     }
