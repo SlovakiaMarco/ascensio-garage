@@ -568,16 +568,18 @@ async function initStage(onProgress) {
   };
   const at = (z) => camPath.getPointAt(tAtZ(z));
 
-  /* --- niť: hladká krivka pod stanicami (nikdy cez ne) --- */
-  // [z, x, y] — vedie pod/okolo každej stanice, len mierne vlnenie
+  /* --- niť: hladká krivka tesne pod dráhou kamery ---
+     ide v strede (x ≈ dráha), takže v zábere nikdy nezakryje šošovky po stranách;
+     pri fotke v strede (02) klesne pod jej spodok, za fotkami ju fotky zakryjú */
+  const hi = (d) => (isMobile() ? -2.6 : d); // na mobile sú šošovky bližšie k stredu
   const THREAD_KEYS = [
-    [16, -2.2, -3.4], [4, -2.8, -3.6], [-6, -3.1, -3.7], [-16, -1.4, -4.0], [-28, .9, -4.3],
-    [-40, .4, -4.6], [-50, -.4, -4.7], [-60, .2, -4.3], [-71, .8, -4.1], [-81, -.8, -4.1],
-    [-91, .8, -4.1], [-101, -.8, -4.1], [-111, .8, -4.1], [-121, 0, -4.7], [-131, .5, -5.5],
-    [-145, -.5, -5.6], [-159, .4, -5.5], [-168, 0, -4.6], [-176, .6, -4.2], [-186, -.6, -4.2],
-    [-198, 0, -4.8], [-210, .6, -6.0], [-222, 0, -6.5], [-240, -.8, -6.8],
+    [16, -2.2, -3.4], [4, -2.8, -3.6], [-6, -3.1, -3.7], [-16, -1.2, -4.0], [-26, -.2, -4.1],
+    [-38, .2, -4.0], [-48, 0, -3.95], [-56, -.1, -3.0], [-64, .15, hi(-1.8)], [-74, -.2, hi(-1.5)],
+    [-84, .2, hi(-1.7)], [-94, -.2, hi(-1.5)], [-104, .2, hi(-1.7)], [-114, -.2, hi(-1.5)], [-122, 0, -2.0],
+    [-132, .2, -2.6], [-146, -.2, -2.4], [-160, .2, -2.6], [-168, 0, hi(-2.0)], [-178, -.15, hi(-1.6)],
+    [-188, .15, hi(-1.7)], [-198, 0, -2.8], [-208, 0, -4.8], [-222, 0, -6.4], [-240, 0, -6.8],
   ];
-  const threadCurve = new THREE.CatmullRomCurve3(THREAD_KEYS.map(([z, x, y]) => V(x, y, z)), false, 'centripetal');
+  const threadCurve = new THREE.CatmullRomCurve3(THREAD_KEYS.map(([z, x, y]) => at(z).add(V(x, y, 0))), false, 'centripetal');
   const threadGeo = new THREE.TubeGeometry(threadCurve, 3000, .032, 8, false);
   const threadCore = new THREE.TubeGeometry(threadCurve, 3000, .012, 6, false);
   const thread = new THREE.Mesh(threadGeo, new THREE.MeshBasicMaterial({ color: ORANGE }));
@@ -811,8 +813,6 @@ async function initStage(onProgress) {
   };
 
   /* --- úvod: niť a tvár sa „nakreslia“ --- */
-  // niť siaha vždy len po najbližšiu stanicu pred kamerou → nikdy nepretína scény,
-  // a ako kamera letí ďalej, dorastá k ďalšej
   const TLUT = [];
   for (let i = 0; i <= 1500; i++) { const u = i / 1500; TLUT.push([threadCurve.getPointAt(u).z, u]); }
   const uAtThreadZ = (z) => {
@@ -823,8 +823,8 @@ async function initStage(onProgress) {
     const [z0, u0] = TLUT[lo]; const [z1, u1] = TLUT[hi];
     return lerp(u0, u1, (z - z0) / (z1 - z0));
   };
-  const STOPS = [FACE_Z, ROOM_Z, ...ZONE_Z, ...YEAR_Z, ...STEP_Z, END_Z];
-  const revealFor = (camZ) => { const s = STOPS.find((z) => z < camZ - .5); return (s ?? END_Z) + 1.5; };
+  // kým je kamera pred tvárou, niť končí pri nej (aby nebola vidieť cez logo); potom je celá
+  const revealFor = (camZ) => (camZ > FACE_Z + .5 ? FACE_Z + 1.5 : -245);
   let revealZ = revealFor(cameraFor(currentG()).z);
   const drawState = { thread: reduceMotion ? 1 : 0, face: reduceMotion ? 1 : 0 };
   const applyDraw = () => {
@@ -858,7 +858,7 @@ async function initStage(onProgress) {
     if (reduceMotion) cam.look.copy(lookTarget); else cam.look.lerp(lookTarget, .08);
     camera.lookAt(cam.look);
 
-    // niť dorastá k ďalšej stanici
+    // za tvárou sa niť dokreslí až do konca
     const rz = revealFor(cam.z);
     revealZ = reduceMotion ? rz : revealZ + (rz - revealZ) * .06;
     applyDraw();
