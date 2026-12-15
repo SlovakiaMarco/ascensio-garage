@@ -1,0 +1,3 @@
+# Lokálne nastavenia a súbory, ktoré nie sú súčasťou webu
+.claude/
+*.xlsx
