@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ascensio Garage – marketingová garáž pre mladých tvorcov</title>
-  <meta name="description" content="Marketingový tím Ascensia pre študentov duálneho vzdelávania a mladých externistov. Videá, grafika a sociálne siete pre veľkú firmu – naozaj, nie cvične.">
+  <title>Ascensio Garage – jedna niť od nápadu ku kampani</title>
+  <meta name="description" content="Marketingová garáž Ascensia pre študentov duálneho vzdelávania a mladých externistov. Videá, grafika a sociálne siete pre veľkú firmu – naozaj, nie cvične.">
   <meta name="theme-color" content="#131015">
   <meta property="og:title" content="Ascensio Garage">
   <meta property="og:description" content="Garáž, kde sa z nápadu stane kampaň.">
   <meta property="og:type" content="website">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <script>
-    /* js = základ, motion = plné animácie (vypnuté pri „obmedziť pohyb“), intro-seen = loader len raz za návštevu */
+    /* js = základ, motion = animácie (nie pri „obmedziť pohyb“), intro-seen = úvod len raz za návštevu */
     (function () {
       var d = document.documentElement;
       d.classList.add('js');
@@ -20,462 +20,259 @@
     })();
   </script>
 
-  <!-- Fonty cez Bunny Fonts (GDPR-friendly). Dosis je dočasná náhrada za Core Mellow (--font-display v style.css). -->
+  <!-- Fonty: Dosis = dočasná náhrada za Core Mellow, Manrope podľa manuálu (Bunny Fonts, GDPR-friendly) -->
   <link rel="preconnect" href="https://fonts.bunny.net">
-  <link rel="stylesheet" href="https://fonts.bunny.net/css?family=dosis:200,500,700,800|manrope:400,500,600,700,800&display=swap">
-  <link rel="stylesheet" href="assets/css/style.css?v=19">
+  <link rel="stylesheet" href="https://fonts.bunny.net/css?family=dosis:200,300,400,600,800|manrope:300,400,500,600,700&display=swap">
+  <link rel="stylesheet" href="assets/css/style.css?v=25">
 
-  <!-- Animácie: GSAP + ScrollTrigger + SplitText + Lenis (bez nich web funguje v statickej verzii) -->
+  <!-- 3D scéna: Three.js (moduly) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <!-- Animácie textu a plynulý scroll. Lenis 1.1.13 zámerne (novšie buildy kolidujú so SplitText). -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/SplitText.min.js" defer></script>
-  <!-- Lenis 1.1.13 zámerne: novšie lenis.min.js nie sú zabalené a ich globálne premenné kolidujú so SplitText -->
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-  <script src="assets/js/main.js?v=19" defer></script>
+  <script type="module" src="assets/js/main.js?v=25"></script>
 </head>
 <body>
   <a class="skip" href="#obsah">Preskočiť na obsah</a>
 
-  <!-- „Príbehový“ pohľad cez šošovku: fotka prefarbená do farieb značky (Night → Orange → Cream) -->
-  <svg class="sr-defs" width="0" height="0" aria-hidden="true" focusable="false">
-    <filter id="gg-story" color-interpolation-filters="sRGB">
-      <feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0  .2126 .7152 .0722 0 0  .2126 .7152 .0722 0 0  0 0 0 1 0"/>
-      <feComponentTransfer>
-        <feFuncR type="table" tableValues=".0745 .996 .855"/>
-        <feFuncG type="table" tableValues=".0627 .416 .839"/>
-        <feFuncB type="table" tableValues=".0824 0 .796"/>
-      </feComponentTransfer>
-    </filter>
-  </svg>
-
-  <!-- Kurzor v tvare šošovky z loga (len desktop s myšou) -->
-  <div class="cursor" aria-hidden="true"><span class="cursor__label">príbeh</span></div>
-
-  <!-- Prechod pri skoku z menu: šošovka zakryje obrazovku, stránka skočí, brána sa vytiahne -->
-  <div class="jump" aria-hidden="true"><p class="jump__label"></p></div>
-
-  <!-- LOADER: zatvorená garážová brána, ktorá sa po načítaní vytiahne hore -->
-  <div class="loader" aria-hidden="true">
-    <div class="loader__inner">
-      <svg class="face face--loader" viewBox="-8 -4 692 990" focusable="false">
-        <path class="face__lens" pathLength="1" d="M16 414V193C16 83 77 16 177 16S338 83 338 193C338 83 399 16 499.5 16S661 83 661 193V593C661 703 600 766 499.5 766S338 703 338 593C338 703 277 766 177 766S16 703 16 593ZM338 193V248M16 414H661M338 414V593"/>
-        <g class="face__eye" data-eye="l"><g class="face__pop"><line class="face__pupil" x1="230" y1="491" x2="230" y2="643"/></g></g>
-        <g class="face__eye" data-eye="r"><g class="face__pop"><line class="face__pupil" x1="569" y1="491" x2="569" y2="643"/></g></g>
-        <path class="face__smile" pathLength="1" d="M10 858C80 953 210 961 338 961S596 953 666 858"/>
-      </svg>
-      <p class="loader__meta"><span>GARAGE</span><span class="loader__num">0</span></p>
-      <span class="loader__bar"><span></span></span>
-    </div>
-    <span class="loader__handle"></span>
+  <!-- 3D scéna cez celú obrazovku: kamera letí po oranžovej niti -->
+  <div class="stage" aria-hidden="true">
+    <canvas class="stage__canvas"></canvas>
+    <div class="stage__shade"></div>
+    <div class="stage__grain"></div>
   </div>
 
-  <header class="topbar">
-    <a class="wordmark" href="#top" aria-label="Ascensio Garage – späť na začiatok">
-      <span class="wordmark__name" aria-hidden="true"><span class="wordmark__as">as</span>censio</span>
-      <span class="wordmark__sub" aria-hidden="true">GARAGE</span>
+  <!-- Úvod: počítadlo načítania -->
+  <div class="loader" aria-hidden="true">
+    <svg class="loader__ring" viewBox="0 0 44 44"><circle cx="22" cy="22" r="20"/><circle class="loader__arc" cx="22" cy="22" r="20" pathLength="1"/></svg>
+    <p class="loader__count">000</p>
+    <p class="loader__hint">Napínam niť</p>
+  </div>
+
+  <!-- Prechod pri skoku z menu -->
+  <div class="dip" aria-hidden="true"></div>
+
+  <!-- Kurzor -->
+  <div class="cursor" aria-hidden="true"><span class="cursor__dot"></span></div>
+
+  <header class="hud">
+    <a class="hud__brand" href="#top" data-jump aria-label="Ascensio Garage – na začiatok">
+      <svg class="hud__face" viewBox="-8 -4 692 990" aria-hidden="true" focusable="false">
+        <path stroke-width="44" d="M16 414V193C16 83 77 16 177 16S338 83 338 193C338 83 399 16 499.5 16S661 83 661 193V593C661 703 600 766 499.5 766S338 703 338 593C338 703 277 766 177 766S16 703 16 593ZM338 193V248M16 414H661M338 414V593"/>
+        <path stroke-width="44" d="M230 491V643M569 491V643"/>
+        <path stroke-width="38" d="M10 858C80 953 210 961 338 961S596 953 666 858"/>
+      </svg>
+      <span>Ascensio Garage</span>
     </a>
-    <nav class="topbar__nav" aria-label="Hlavná navigácia">
-      <a href="#o-garazi" data-nav-link="o-garazi">O garáži</a>
-      <a href="#priestor" data-nav-link="priestor">Priestor</a>
-      <a href="#pribeh" data-nav-link="pribeh">Príbeh</a>
-      <a href="#ako-na-to" data-nav-link="ako-na-to">Ako na to</a>
+    <button class="hud__count" type="button" aria-expanded="false" aria-controls="kapitoly">
+      <span class="hud__now">00</span><span class="hud__sep">/</span><span>06</span>
+      <span class="sr-only">Zobraziť kapitoly</span>
+    </button>
+    <nav class="chapters" id="kapitoly" aria-label="Kapitoly">
+      <ol>
+        <li><a href="#k1" data-jump data-nav-link="1"><span>01</span>Dve g, jeden pohľad</a></li>
+        <li><a href="#k2" data-jump data-nav-link="2"><span>02</span>Garáž sa otvára</a></li>
+        <li><a href="#k3" data-jump data-nav-link="3"><span>03</span>Šesť zón</a></li>
+        <li><a href="#k4" data-jump data-nav-link="4"><span>04</span>Príbeh</a></li>
+        <li><a href="#k5" data-jump data-nav-link="5"><span>05</span>Ako na to</a></li>
+        <li><a href="#k6" data-jump data-nav-link="6"><span>06</span>Pridaj sa</a></li>
+      </ol>
+      <span class="chapters__rail" aria-hidden="true"><span></span></span>
     </nav>
-    <a class="btn btn--orange topbar__cta" href="#pridaj-sa" data-happy data-magnetic>Pridaj sa</a>
-    <span class="topbar__progress" aria-hidden="true"></span>
   </header>
 
+  <p class="scroll-hint" aria-hidden="true"><span>Scrolluj</span></p>
+
+  <div class="pills">
+    <button class="pill js-only" type="button" data-quiz-open>Aká postava si?</button>
+    <a class="pill pill--solid" href="#prihlaska" data-apply-open>Prihlásiť sa <span aria-hidden="true">↗</span></a>
+  </div>
+
   <main id="obsah">
-
-    <!-- HERO -->
-    <section class="hero" id="top">
-      <div class="hero__tapes" aria-hidden="true">
-        <div class="tape tape--a"><div class="tape__track"><div class="tape__inner">
-          <span>IDEAS IN PROGRESS</span><i></i><span>GARAGE</span><i></i><span>IDEAS IN PROGRESS</span><i></i><span>GARAGE</span><i></i>
-          <span>IDEAS IN PROGRESS</span><i></i><span>GARAGE</span><i></i><span>IDEAS IN PROGRESS</span><i></i><span>GARAGE</span><i></i>
-        </div></div></div>
-        <div class="tape tape--b"><div class="tape__track"><div class="tape__inner">
-          <span>WORK.</span><span>CREATE.</span><span>THINK.</span><span>REPEAT.</span><i></i><span>WORK.</span><span>CREATE.</span><span>THINK.</span><span>REPEAT.</span><i></i>
-          <span>WORK.</span><span>CREATE.</span><span>THINK.</span><span>REPEAT.</span><i></i><span>WORK.</span><span>CREATE.</span><span>THINK.</span><span>REPEAT.</span><i></i>
-        </div></div></div>
-      </div>
-
-      <!-- Prelet cez šošovku: logo na celú obrazovku, približuje sa cez viewBox (ostré pri každom zväčšení) -->
-      <svg class="hero__zoom" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-        <path stroke-width="32" d="M16 414V193C16 83 77 16 177 16S338 83 338 193C338 83 399 16 499.5 16S661 83 661 193V593C661 703 600 766 499.5 766S338 703 338 593C338 703 277 766 177 766S16 703 16 593ZM338 193V248M16 414H661M338 414V593"/>
-        <path stroke-width="30" d="M230 491V643M569 491V643"/>
-        <path stroke-width="25" d="M10 858C80 953 210 961 338 961S596 953 666 858"/>
-      </svg>
-
-      <div class="wrap hero__grid">
-        <div class="hero__copy">
-          <h1 class="hero__title">Garáž, kde sa z nápadu stane kampaň.</h1>
-          <p class="hero__lead">Ascensio Garage je marketingový tím firmy Ascensio. Hľadáme študentov duálneho vzdelávania a mladých externistov, ktorí chcú robiť videá, grafiku a sociálne siete pre veľkú firmu. Naozaj, nie cvične.</p>
-          <div class="hero__actions">
-            <a class="btn btn--orange" href="#pridaj-sa" data-happy data-magnetic>Chcem sa pridať</a>
-            <button class="btn btn--ghost js-only" type="button" data-quiz-open data-magnetic>Aká postava si? Kvíz</button>
-            <a class="btn btn--ghost nojs-only" href="#priestor">Pozrieť garáž</a>
-          </div>
-        </div>
-        <div class="hero__face">
-          <div class="hero__float">
-            <svg class="face face--hero" viewBox="-8 -4 692 990" aria-hidden="true" focusable="false">
-              <path class="face__lens" pathLength="1" d="M16 414V193C16 83 77 16 177 16S338 83 338 193C338 83 399 16 499.5 16S661 83 661 193V593C661 703 600 766 499.5 766S338 703 338 593C338 703 277 766 177 766S16 703 16 593ZM338 193V248M16 414H661M338 414V593"/>
-              <g class="face__eye" data-eye="l"><g class="face__pop"><line class="face__pupil" x1="230" y1="491" x2="230" y2="643"/></g></g>
-              <g class="face__eye" data-eye="r"><g class="face__pop"><line class="face__pupil" x1="569" y1="491" x2="569" y2="643"/></g></g>
-              <path class="face__smile" pathLength="1" d="M10 858C80 953 210 961 338 961S596 953 666 858"/>
-            </svg>
-          </div>
-        </div>
-      </div>
-      <span class="hero__scroll" aria-hidden="true">Scrolluj</span>
-    </section>
-
-    <!-- MANIFEST: dve g sa pri scrolle k sebe otočia a spoja do tváre -->
-    <section class="manifest" id="o-garazi" data-nav="o-garazi">
-      <div class="manifest__stage">
-        <div class="wrap manifest__grid">
-          <div class="manifest__build" aria-hidden="true">
-            <svg class="face face--build" viewBox="-8 -4 692 990" focusable="false">
-              <path class="face__lens build__l" d="M338 248V193C338 83 277 16 177 16S16 83 16 193V593C16 703 77 766 177 766S338 703 338 593V414H16"/>
-              <path class="face__lens build__r" d="M338 193C338 83 399 16 499.5 16S661 83 661 193V593C661 703 600 766 499.5 766S338 703 338 593M338 414H661"/>
-              <g class="face__eye" data-eye="l"><g class="face__pop"><line class="face__pupil" x1="230" y1="491" x2="230" y2="643"/></g></g>
-              <g class="face__eye" data-eye="r"><g class="face__pop"><line class="face__pupil" x1="569" y1="491" x2="569" y2="643"/></g></g>
-              <path class="face__smile" pathLength="1" d="M10 858C80 953 210 961 338 961S596 953 666 858"/>
-            </svg>
-          </div>
-          <div class="manifest__words">
-            <h2 class="manifest__title">Dve g, jeden pohľad.</h2>
-            <p class="manifest__big">Dve písmená g zo slova GaraGe sa k sebe otočili a vznikla tvár. Nie okuliare, ktoré niečo chránia, ale šošovky, cez ktoré vidno dvakrát: raz realitu, raz jej príbeh.</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="wrap manifest__more">
-        <figure class="manifest__photo lens" data-reveal>
-          <img src="assets/img/team.jpg" width="1200" height="1650" loading="lazy" decoding="async"
-               alt="Skupina usmiatych ľudí sa skláňa nad objektív, jedna z nich máva">
-          <img class="reveal__story" src="assets/img/team.jpg" width="1200" height="1650" loading="lazy" decoding="async" alt="" aria-hidden="true">
-        </figure>
-        <div class="manifest__body">
-          <p>Garáž je odjakživa miesto, kde amatér mení niečo surové na niečo, čo raz bude veľké. Preto u nás nečakaj kanceláriu, ktorá sa za garáž len prezlieka. Je to trochu neformálne, trochu nedokonalé, ale so skutočnou energiou.</p>
-          <p>A nie je to garáž len pre začiatočníkov. Sedíš pri jednom stole s ľuďmi, ktorí každý deň ťahajú marketing veľkej firmy, a učíš sa priamo od nich.</p>
-        </div>
+    <!-- 00 -->
+    <section class="ch ch--intro" id="top" data-ch="0">
+      <div class="ch__copy">
+        <p class="ch__kicker">Marketingová garáž pre študentov duálu a mladých tvorcov</p>
+        <h1 class="ch__title">Ascensio Garage — garáž, kde sa z&nbsp;nápadu stane kampaň.</h1>
       </div>
     </section>
 
-    <!-- GARÁŽOVÁ BRÁNA → prelet dovnútra → zelený prechod do zón -->
-    <section class="door" aria-label="Pohľad do garáže" data-nav="priestor">
-      <div class="door__stage">
-        <div class="door__media" data-reveal>
-          <img class="door__photo" src="assets/img/interior.jpg" width="839" height="895" loading="lazy" decoding="async"
-               alt="Interiér Ascensio Garage: dlhý čierny stôl so zelenými stoličkami, zelený gauč, okrúhly koberec a dvere do zasadačky">
-          <img class="door__photo reveal__story" src="assets/img/interior.jpg" width="839" height="895" loading="lazy" decoding="async" alt="" aria-hidden="true">
-        </div>
-        <p class="door__title" aria-hidden="true">Vitaj vnútri.</p>
-        <p class="door__caption">Vnútri je dlhý stôl na prácu, gauč na oddych, stena na nápady a zasadačka.</p>
-        <div class="door__panel" aria-hidden="true">
-          <div class="door__sign">IDEAS IN PROGRESS</div>
-          <span class="door__hint">Scrolluj a garáž sa otvorí</span>
-          <span class="door__handle"></span>
-        </div>
-        <div class="door__wipe" aria-hidden="true"></div>
+    <!-- 01 -->
+    <section class="ch" id="k1" data-ch="1">
+      <div class="ch__copy">
+        <p class="ch__label"><span>01</span> Kapitola</p>
+        <h2 class="ch__title">Dve g, jeden pohľad.</h2>
+        <p class="ch__text">Dve písmená g zo slova GaraGe sa k sebe otočili a vznikla tvár. Nie okuliare, ktoré niečo chránia, ale šošovky, cez ktoré vidno dvakrát: raz realitu, raz jej príbeh.</p>
       </div>
     </section>
 
-    <!-- PRIESTOR: šesť zón -->
-    <section class="zones section" id="priestor" data-nav="priestor">
-      <span class="zones__ghost" aria-hidden="true">WORK</span>
-      <div class="wrap zones__grid">
-        <header class="zones__head">
-          <h2 class="zones__title">Šesť zón, jedna garáž.</h2>
-          <p class="zones__lead">Každý kút garáže má svoju úlohu. Vyber si zónu a pozri sa, ako vyzerá.</p>
-        </header>
-
-        <div class="zones__col">
-          <ul class="zones__list" role="list">
-            <li class="zones__item">
-              <button class="zone" type="button" aria-pressed="true" data-fx="45" data-fy="44" data-z="1.9"
-                      data-line="Sem si sadneš, keď treba veci dotiahnuť do konca.">
-                <span class="zone__name">WORK</span>
-                <span class="zone__desc">Každodenná práca marketingového tímu.</span>
-              </button>
-            </li>
-            <li class="zones__item">
-              <button class="zone" type="button" aria-pressed="false" data-fx="68" data-fy="88" data-z="2"
-                      data-line="Tu vznikajú videá, grafiky a posty.">
-                <span class="zone__name">CREATE</span>
-                <span class="zone__desc">Tvorba kampaní, grafiky, videí, obsahu na sociálne siete a konceptov.</span>
-              </button>
-            </li>
-            <li class="zones__item">
-              <button class="zone" type="button" aria-pressed="false" data-fx="13" data-fy="24" data-z="2.6"
-                      data-line="Tu sa kreslí po stene a hľadá ten najlepší nápad.">
-                <span class="zone__name">THINK</span>
-                <span class="zone__desc">Brainstorming, stratégia, plánovanie a vyhodnocovanie.</span>
-              </button>
-            </li>
-            <li class="zones__item">
-              <button class="zone" type="button" aria-pressed="false" data-fx="38" data-fy="30" data-z="2.4"
-                      data-line="Tu ukážeš, čo vzniklo.">
-                <span class="zone__name">PRESENT</span>
-                <span class="zone__desc">Prezentácia návrhov, videí, kampaní a výsledkov.</span>
-              </button>
-            </li>
-            <li class="zones__item">
-              <button class="zone" type="button" aria-pressed="false" data-fx="87" data-fy="37" data-z="2.4"
-                      data-line="Za týmito dverami sa stretávame s vedením aj partnermi.">
-                <span class="zone__name">MEET</span>
-                <span class="zone__desc">Stretnutia s vedením, kolegami, obchodom alebo externými partnermi.</span>
-              </button>
-            </li>
-            <li class="zones__item">
-              <button class="zone" type="button" aria-pressed="false" data-fx="16" data-fy="76" data-z="2"
-                      data-line="Tu sa vypína hlava. Často práve tu príde najlepší nápad.">
-                <span class="zone__name">CHILL</span>
-                <span class="zone__desc">Neformálna komunikácia, oddych a kreatívne premýšľanie.</span>
-              </button>
-            </li>
-          </ul>
-          <div class="zones__progress" aria-hidden="true"><span></span></div>
-        </div>
-
-        <!-- Náhľad v tvare loga: jedna šošovka ukazuje realitu, druhá príbeh -->
-        <div class="glasses">
-          <div class="glasses__lenses">
-            <div class="glasses__lens glasses__lens--photo">
-              <img src="assets/img/interior.jpg" width="839" height="895" alt="" loading="lazy" decoding="async">
-            </div>
-            <div class="glasses__lens glasses__lens--story" aria-live="polite">
-              <p class="glasses__zone">WORK</p>
-              <p class="glasses__line">Sem si sadneš, keď treba veci dotiahnuť do konca.</p>
-            </div>
-          </div>
-          <svg class="glasses__smile" viewBox="-14 840 692 136" aria-hidden="true" focusable="false">
-            <path d="M10 858C80 953 210 961 338 961S596 953 666 858"/>
-          </svg>
-        </div>
+    <!-- 02 -->
+    <section class="ch" id="k2" data-ch="2">
+      <div class="ch__copy">
+        <p class="ch__label"><span>02</span> Kapitola</p>
+        <h2 class="ch__title">Garáž sa otvára.</h2>
+        <p class="ch__text">Nie kancelária, ktorá sa za garáž len prezlieka. Dlhý stôl na prácu, gauč na oddych, stena na nápady a zasadačka. Trochu neformálne, trochu nedokonalé, so skutočnou energiou.</p>
       </div>
     </section>
 
-    <!-- PRÍBEH: počítadlo rokov beží so scrollom -->
-    <section class="story section" id="pribeh" data-nav="pribeh">
-      <div class="wrap story__grid">
-        <div class="story__side">
-          <h2 class="story__title">Všetko veľké začalo v garáži.</h2>
-          <p class="story__counter" aria-hidden="true">1939</p>
+    <!-- 03 -->
+    <section class="ch ch--zones" id="k3" data-ch="3">
+      <div class="ch__copy">
+        <p class="ch__label"><span>03</span> Šesť zón, jedna garáž</p>
+        <div class="zone-now" aria-live="polite">
+          <h2 class="ch__title zone-now__name">WORK</h2>
+          <p class="ch__text zone-now__text">Každodenná práca marketingového tímu. Sem si sadneš, keď treba veci dotiahnuť do konca.</p>
         </div>
-        <ol class="story__list">
-          <li class="story__item" data-year="1939">
-            <span class="story__year">1939</span>
-            <p class="story__text"><strong>HP</strong> začínalo v garáži v Palo Alto. Dnes jej hovoria rodisko Silicon Valley.</p>
-          </li>
-          <li class="story__item" data-year="1960">
-            <span class="story__year">60. roky</span>
-            <p class="story__text"><strong>Kapely</strong> skúšajú v garážach prvé riffy a vznikne z toho celý žáner: garážový rock.</p>
-          </li>
-          <li class="story__item" data-year="1976">
-            <span class="story__year">1976</span>
-            <p class="story__text"><strong>Apple</strong> robí prvé kroky v garáži v Los Altos.</p>
-          </li>
-          <li class="story__item" data-year="1998">
-            <span class="story__year">1998</span>
-            <p class="story__text"><strong>Google</strong> si prenajíma garáž v Menlo Parku.</p>
-          </li>
-          <li class="story__item story__item--now" data-year="2026">
-            <span class="story__year">2026</span>
-            <p class="story__text"><strong>Ascensio Garage.</strong> A ďalší nápad môže byť tvoj.</p>
-          </li>
+        <div class="zone-pills">
+          <button class="zone-pill" type="button" aria-pressed="true">WORK</button>
+          <button class="zone-pill" type="button" aria-pressed="false">CREATE</button>
+          <button class="zone-pill" type="button" aria-pressed="false">THINK</button>
+          <button class="zone-pill" type="button" aria-pressed="false">PRESENT</button>
+          <button class="zone-pill" type="button" aria-pressed="false">MEET</button>
+          <button class="zone-pill" type="button" aria-pressed="false">CHILL</button>
+        </div>
+        <dl class="sr-only">
+          <dt>WORK</dt><dd>Každodenná práca marketingového tímu.</dd>
+          <dt>CREATE</dt><dd>Tvorba kampaní, grafiky, videí, obsahu na sociálne siete a konceptov.</dd>
+          <dt>THINK</dt><dd>Brainstorming, stratégia, plánovanie a vyhodnocovanie.</dd>
+          <dt>PRESENT</dt><dd>Prezentácia návrhov, videí, kampaní a výsledkov.</dd>
+          <dt>MEET</dt><dd>Stretnutia s vedením, kolegami, obchodom alebo externými partnermi.</dd>
+          <dt>CHILL</dt><dd>Neformálna komunikácia, oddych a kreatívne premýšľanie.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 04 -->
+    <section class="ch ch--story" id="k4" data-ch="4">
+      <div class="ch__copy">
+        <p class="ch__label"><span>04</span> Kapitola</p>
+        <h2 class="ch__title">Všetko veľké začalo v&nbsp;garáži.</h2>
+        <p class="story-year" aria-hidden="true">1939</p>
+        <ol class="story-list">
+          <li data-year="1939"><strong>HP</strong> začínalo v garáži v Palo Alto. Dnes jej hovoria rodisko Silicon Valley.</li>
+          <li data-year="1960"><strong>Kapely</strong> skúšajú v garážach prvé riffy a vznikne z toho celý žáner: garážový rock.</li>
+          <li data-year="1976"><strong>Apple</strong> robí prvé kroky v garáži v Los Altos.</li>
+          <li data-year="1998"><strong>Google</strong> si prenajíma garáž v Menlo Parku.</li>
+          <li data-year="2026"><strong>Ascensio Garage.</strong> A ďalší nápad môže byť tvoj.</li>
         </ol>
       </div>
     </section>
 
-    <!-- AKO NA TO: tri kroky (texty sú návrh – overiť s Ascensiom, ako výber naozaj prebieha) -->
-    <section class="steps section" id="ako-na-to" data-nav="ako-na-to">
-      <div class="wrap">
-        <h2 class="steps__title">Ako sa dostaneš do garáže.</h2>
-        <p class="steps__lead">Tri kroky a si v hre.</p>
-        <div class="steps__track">
-          <span class="steps__line" aria-hidden="true"><span></span></span>
-          <ol class="steps__list">
-            <li class="step">
-              <svg class="face face--step" viewBox="-8 -4 692 990" aria-hidden="true" focusable="false">
-                <path class="face__lens" d="M16 414V193C16 83 77 16 177 16S338 83 338 193C338 83 399 16 499.5 16S661 83 661 193V593C661 703 600 766 499.5 766S338 703 338 593C338 703 277 766 177 766S16 703 16 593ZM338 193V248M16 414H661M338 414V593"/>
-                <g class="face__eye" data-eye="l"><g class="face__pop"><line class="face__pupil" x1="230" y1="491" x2="230" y2="643"/></g></g>
-                <g class="face__eye" data-eye="r"><g class="face__pop"><line class="face__pupil" x1="569" y1="491" x2="569" y2="643"/></g></g>
-                <path class="face__smile" d="M10 858C80 953 210 961 338 961S596 953 666 858"/>
-              </svg>
-              <p class="step__num">Krok 1</p>
-              <h3 class="step__title">Pošli prihlášku</h3>
-              <p class="step__text">Vyplň krátky formulár nižšie. Portfólio nepotrebuješ, stačí napísať, čo ťa baví.</p>
-            </li>
-            <li class="step">
-              <svg class="face face--step face--happy" viewBox="-8 -4 692 990" aria-hidden="true" focusable="false">
-                <path class="face__lens" d="M16 414V193C16 83 77 16 177 16S338 83 338 193C338 83 399 16 499.5 16S661 83 661 193V593C661 703 600 766 499.5 766S338 703 338 593C338 703 277 766 177 766S16 703 16 593ZM338 193V248M16 414H661M338 414V593"/>
-                <g class="face__eye" data-eye="l"><g class="face__pop"><line class="face__pupil" x1="230" y1="491" x2="230" y2="643"/></g></g>
-                <g class="face__eye" data-eye="r"><g class="face__pop"><line class="face__pupil" x1="569" y1="491" x2="569" y2="643"/></g></g>
-                <path class="face__smile" d="M10 858C80 953 210 961 338 961S596 953 666 858"/>
-              </svg>
-              <p class="step__num">Krok 2</p>
-              <h3 class="step__title">Príď na pokec</h3>
-              <p class="step__text">Pozveme ťa do garáže, ukážeme ti priestor a porozprávame sa o tom, čo by ťa bavilo robiť.</p>
-            </li>
-            <li class="step">
-              <svg class="face face--step face--winking" viewBox="-8 -4 692 990" aria-hidden="true" focusable="false">
-                <path class="face__lens" d="M16 414V193C16 83 77 16 177 16S338 83 338 193C338 83 399 16 499.5 16S661 83 661 193V593C661 703 600 766 499.5 766S338 703 338 593C338 703 277 766 177 766S16 703 16 593ZM338 193V248M16 414H661M338 414V593"/>
-                <g class="face__eye" data-eye="l"><g class="face__pop"><line class="face__pupil" x1="230" y1="491" x2="230" y2="643"/></g></g>
-                <g class="face__eye" data-eye="r"><g class="face__pop"><line class="face__pupil" x1="569" y1="491" x2="569" y2="643"/></g></g>
-                <path class="face__smile" d="M10 858C80 953 210 961 338 961S596 953 666 858"/>
-              </svg>
-              <p class="step__num">Krok 3</p>
-              <h3 class="step__title">Prvý deň v garáži</h3>
-              <p class="step__text">Dostaneš miesto pri stole a prvú úlohu na skutočnej kampani.</p>
-            </li>
-          </ol>
-        </div>
+    <!-- 05 -->
+    <section class="ch ch--steps" id="k5" data-ch="5">
+      <div class="ch__copy">
+        <p class="ch__label"><span>05</span> Kapitola</p>
+        <h2 class="ch__title">Ako sa dostaneš dnu.</h2>
+        <!-- texty sú návrh – overiť s Ascensiom, ako výber naozaj prebieha -->
+        <ol class="steps">
+          <li><span>1</span><strong>Pošli prihlášku</strong> Portfólio nepotrebuješ, stačí napísať, čo ťa baví.</li>
+          <li><span>2</span><strong>Príď na pokec</strong> Ukážeme ti garáž a porozprávame sa, čo by ťa bavilo robiť.</li>
+          <li><span>3</span><strong>Prvý deň</strong> Miesto pri stole a prvá úloha na skutočnej kampani.</li>
+        </ol>
       </div>
     </section>
 
-    <!-- PRIDAJ SA -->
-    <section class="join section" id="pridaj-sa" data-nav="pridaj-sa">
-      <div class="wrap">
-        <h2 class="join__title">Vyber si postavu.</h2>
-        <p class="join__lead">Do garáže vedú dve cesty. Obe končia pri skutočných kampaniach.</p>
-        <p class="join__quiz js-only">Nevieš sa rozhodnúť? <button class="link-btn" type="button" data-quiz-open>Sprav si kvíz</button> a zisti, aká postava si.</p>
-
-        <div class="join__paths">
+    <!-- 06 -->
+    <section class="ch ch--join" id="k6" data-ch="6">
+      <div class="ch__copy">
+        <p class="ch__label"><span>06</span> Kapitola</p>
+        <h2 class="ch__title">Vyber si postavu.</h2>
+        <div class="paths">
           <article class="path">
-            <h3 class="path__title">Študent duálu</h3>
-            <p class="path__who">Si na strednej v duálnom vzdelávaní a marketing sa chceš učiť v praxi, nie len z učebnice.</p>
-            <dl class="path__facts">
-              <dt>Budeš robiť</dt>
-              <dd>Posty a videá na sociálne siete, grafiku a pomoc pri natáčaní a kampaniach.</dd>
-              <dt>Odnesieš si</dt>
-              <dd>Portfólio zo skutočných projektov a ľudí, ktorí ťa učia za pochodu.</dd>
-            </dl>
-            <a class="btn btn--night" href="#prihlaska" data-path="Študent duálu" data-happy data-magnetic>Chcem ísť na duál</a>
+            <h3>Študent duálu</h3>
+            <p>Si na strednej v duálnom vzdelávaní a marketing sa chceš učiť v praxi. Budeš robiť posty, videá a grafiku, odnesieš si portfólio zo skutočných projektov.</p>
+            <a class="pill pill--solid" href="#prihlaska" data-apply-open data-path="Študent duálu">Chcem ísť na duál</a>
           </article>
           <article class="path">
-            <h3 class="path__title">Externista</h3>
-            <p class="path__who">Študuješ alebo už tvoríš a chceš robiť pre veľkú značku popri škole.</p>
-            <dl class="path__facts">
-              <dt>Budeš robiť</dt>
-              <dd>Vlastnú časť kampane: koncept, video, dizajn alebo texty.</dd>
-              <dt>Odnesieš si</dt>
-              <dd>Referencie a prácu, ktorá naozaj vyjde von.</dd>
-            </dl>
-            <a class="btn btn--night" href="#prihlaska" data-path="Externista" data-happy data-magnetic>Chcem byť externista</a>
+            <h3>Externista</h3>
+            <p>Študuješ alebo už tvoríš a chceš robiť pre veľkú značku popri škole. Vlastná časť kampane: koncept, video, dizajn alebo texty.</p>
+            <a class="pill pill--solid" href="#prihlaska" data-apply-open data-path="Externista">Chcem byť externista</a>
           </article>
         </div>
+        <p class="ch__text">Nevieš sa rozhodnúť? <button class="link-btn js-only" type="button" data-quiz-open>Sprav si kvíz</button> Nemáš portfólio? Nevadí, stačí prvý nápad.</p>
+      </div>
+    </section>
 
-        <p class="join__note">Nemáš ešte portfólio? Nevadí. Stačí prvý nápad.</p>
-
-        <!-- PRIHLÁŠKA
-             Bez JavaScriptu sa odošle cez e-mailový program (mailto). S JavaScriptom:
-             - ak je vyplnené data-endpoint (napr. Formspree), pošle sa priamo tam,
-             - inak sa otvorí e-mail s pekne vyplnenou prihláškou.
-             TODO: garage@ascensio.sk je zástupná adresa. -->
-        <form class="apply" id="prihlaska" action="mailto:garage@ascensio.sk" method="post" enctype="text/plain"
-              data-endpoint="" data-mailto="garage@ascensio.sk" aria-labelledby="apply-title">
-          <div class="apply__head">
-            <h3 class="apply__title" id="apply-title">Prihláška</h3>
-            <p class="apply__lead">Zaberie ti to pár minút. Polia s hviezdičkou sú povinné.</p>
-          </div>
-
-          <fieldset class="apply__group">
-            <legend>Ktorou cestou chceš ísť? *</legend>
-            <div class="chips">
-              <label class="chip"><input type="radio" name="cesta" value="Študent duálu" required><span>Študent duálu</span></label>
-              <label class="chip"><input type="radio" name="cesta" value="Externista"><span>Externista</span></label>
-            </div>
-          </fieldset>
-
-          <div class="apply__grid">
-            <label class="field"><span class="field__label">Meno a priezvisko *</span><input type="text" name="meno" autocomplete="name" required></label>
-            <label class="field"><span class="field__label">E-mail *</span><input type="email" name="email" autocomplete="email" required></label>
-            <label class="field"><span class="field__label">Telefón</span><input type="tel" name="telefon" autocomplete="tel"></label>
-            <label class="field"><span class="field__label">Škola</span><input type="text" name="skola" autocomplete="organization"></label>
-          </div>
-
-          <fieldset class="apply__group">
-            <legend>Čo ťa baví?</legend>
-            <div class="chips">
-              <label class="chip"><input type="checkbox" name="bavi" value="Video"><span>Video</span></label>
-              <label class="chip"><input type="checkbox" name="bavi" value="Dizajn"><span>Dizajn</span></label>
-              <label class="chip"><input type="checkbox" name="bavi" value="Sociálne siete"><span>Sociálne siete</span></label>
-              <label class="chip"><input type="checkbox" name="bavi" value="Nápady a texty"><span>Nápady a texty</span></label>
-            </div>
-          </fieldset>
-
-          <label class="field"><span class="field__label">Instagram, TikTok alebo portfólio</span><input type="text" name="odkaz" placeholder="@tvojprofil alebo odkaz"></label>
-          <label class="field"><span class="field__label">Chceš nám ešte niečo povedať?</span><textarea name="sprava" rows="3"></textarea></label>
-          <input type="hidden" name="postava" value="">
-
-          <!-- TODO: doplniť odkaz na zásady ochrany osobných údajov a overiť pravidlá pre uchádzačov mladších ako 16 rokov -->
-          <label class="consent"><input type="checkbox" name="suhlas" value="áno" required><span>Súhlasím so spracovaním mojich osobných údajov na účely výberu do Ascensio Garage. *</span></label>
-
-          <div class="apply__actions">
-            <button class="btn btn--night" type="submit" data-happy data-magnetic>Odoslať prihlášku</button>
-            <p class="apply__status" role="status" aria-live="polite"></p>
-          </div>
-        </form>
+    <!-- KONIEC -->
+    <section class="end" id="koniec" data-ch="7">
+      <div class="end__inner">
+        <p class="ch__kicker">Dvere garáže sú otvorené</p>
+        <h2 class="end__title">Keď je niečo urobené naozaj dobre, nepovieme si „hotovo“. Povieme si gg.</h2>
+        <div class="end__row">
+          <!-- TODO: zástupná adresa -->
+          <a class="end__mail" href="mailto:garage@ascensio.sk">garage@ascensio.sk</a>
+          <a class="pill pill--solid" href="#prihlaska" data-apply-open>Prihlásiť sa <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="end__bottom">
+          <span>© 2026 Ascensio</span>
+          <span class="tip-kbd">Tip: napíš na klávesnici gg</span>
+          <a href="#top" data-jump>Začať odznova <span aria-hidden="true">↑</span></a>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="footer">
-    <div class="wrap footer__grid">
-      <button class="face-btn" type="button" data-gg aria-label="Povedz gg">
-        <svg class="face face--footer" viewBox="-8 -4 692 990" aria-hidden="true" focusable="false">
-          <path class="face__lens" d="M16 414V193C16 83 77 16 177 16S338 83 338 193C338 83 399 16 499.5 16S661 83 661 193V593C661 703 600 766 499.5 766S338 703 338 593C338 703 277 766 177 766S16 703 16 593ZM338 193V248M16 414H661M338 414V593"/>
-          <g class="face__eye" data-eye="l"><g class="face__pop"><line class="face__pupil" x1="230" y1="491" x2="230" y2="643"/></g></g>
-          <g class="face__eye" data-eye="r"><g class="face__pop"><line class="face__pupil" x1="569" y1="491" x2="569" y2="643"/></g></g>
-          <path class="face__smile" d="M10 858C80 953 210 961 338 961S596 953 666 858"/>
-        </svg>
-      </button>
-      <div>
-        <p class="footer__quote">Keď je niečo urobené naozaj dobre, nepovieme si „hotovo“. Povieme si gg.</p>
-        <p class="footer__tip"><span class="tip-kbd">Tip: napíš na klávesnici gg.</span><span class="tip-touch">Tip: ťukni na tvár.</span></p>
+  <!-- PRIHLÁŠKA (bočný panel). Bez JS sa odošle cez e-mailový program. TODO: garage@ascensio.sk je zástupná adresa,
+       do data-endpoint sa dá vložiť formulárová služba (napr. Formspree). -->
+  <dialog class="sheet" id="prihlaska-okno" aria-labelledby="apply-title" data-lenis-prevent>
+    <form class="apply" id="prihlaska" action="mailto:garage@ascensio.sk" method="post" enctype="text/plain"
+          data-endpoint="" data-mailto="garage@ascensio.sk">
+      <div class="sheet__head">
+        <h2 class="sheet__title" id="apply-title">Prihláška</h2>
+        <button class="icon-btn" type="button" data-close aria-label="Zavrieť prihlášku"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       </div>
-      <div class="footer__bottom">
-        <span class="wordmark" aria-hidden="true">
-          <span class="wordmark__name"><span class="wordmark__as">as</span>censio</span>
-          <span class="wordmark__sub">GARAGE</span>
-        </span>
-        <span>© 2026 Ascensio</span>
-        <a href="#top">Späť hore</a>
+      <p class="apply__lead">Zaberie ti to pár minút. Polia s hviezdičkou sú povinné.</p>
+      <fieldset class="apply__group">
+        <legend>Ktorou cestou chceš ísť? *</legend>
+        <div class="chips">
+          <label class="chip"><input type="radio" name="cesta" value="Študent duálu" required><span>Študent duálu</span></label>
+          <label class="chip"><input type="radio" name="cesta" value="Externista"><span>Externista</span></label>
+        </div>
+      </fieldset>
+      <label class="field"><span>Meno a priezvisko *</span><input type="text" name="meno" autocomplete="name" required></label>
+      <label class="field"><span>E-mail *</span><input type="email" name="email" autocomplete="email" required></label>
+      <label class="field"><span>Telefón</span><input type="tel" name="telefon" autocomplete="tel"></label>
+      <label class="field"><span>Škola</span><input type="text" name="skola" autocomplete="organization"></label>
+      <fieldset class="apply__group">
+        <legend>Čo ťa baví?</legend>
+        <div class="chips">
+          <label class="chip"><input type="checkbox" name="bavi" value="Video"><span>Video</span></label>
+          <label class="chip"><input type="checkbox" name="bavi" value="Dizajn"><span>Dizajn</span></label>
+          <label class="chip"><input type="checkbox" name="bavi" value="Sociálne siete"><span>Sociálne siete</span></label>
+          <label class="chip"><input type="checkbox" name="bavi" value="Nápady a texty"><span>Nápady a texty</span></label>
+        </div>
+      </fieldset>
+      <label class="field"><span>Instagram, TikTok alebo portfólio</span><input type="text" name="odkaz" placeholder="@tvojprofil alebo odkaz"></label>
+      <label class="field"><span>Chceš nám ešte niečo povedať?</span><textarea name="sprava" rows="3"></textarea></label>
+      <input type="hidden" name="postava" value="">
+      <!-- TODO: doplniť odkaz na zásady ochrany osobných údajov a overiť pravidlá pre uchádzačov mladších ako 16 rokov -->
+      <label class="consent"><input type="checkbox" name="suhlas" value="áno" required><span>Súhlasím so spracovaním mojich osobných údajov na účely výberu do Ascensio Garage. *</span></label>
+      <div class="apply__actions">
+        <button class="pill pill--solid" type="submit">Odoslať prihlášku</button>
+        <p class="apply__status" role="status" aria-live="polite"></p>
       </div>
-    </div>
-    <p class="footer__giant" aria-hidden="true">gg</p>
-  </footer>
-
-  <div class="toast" role="status" aria-live="polite"></div>
-
-  <!-- KVÍZ „Aká postava si?“ – obsah skladá main.js -->
-  <dialog class="quiz" id="quiz" aria-labelledby="quiz-title" data-lenis-prevent>
-    <div class="quiz__inner">
-      <header class="quiz__head">
-        <svg class="face face--quiz" viewBox="-8 -4 692 990" aria-hidden="true" focusable="false">
-          <path class="face__lens" d="M16 414V193C16 83 77 16 177 16S338 83 338 193C338 83 399 16 499.5 16S661 83 661 193V593C661 703 600 766 499.5 766S338 703 338 593C338 703 277 766 177 766S16 703 16 593ZM338 193V248M16 414H661M338 414V593"/>
-          <g class="face__eye" data-eye="l"><g class="face__pop"><line class="face__pupil" x1="230" y1="491" x2="230" y2="643"/></g></g>
-          <g class="face__eye" data-eye="r"><g class="face__pop"><line class="face__pupil" x1="569" y1="491" x2="569" y2="643"/></g></g>
-          <path class="face__smile" d="M10 858C80 953 210 961 338 961S596 953 666 858"/>
-        </svg>
-        <h2 class="quiz__title" id="quiz-title">Aká postava si?</h2>
-        <button class="quiz__close" type="button" data-quiz-close aria-label="Zavrieť kvíz">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
-        </button>
-      </header>
-      <div class="quiz__bar" aria-hidden="true"><span></span></div>
-      <div class="quiz__body"></div>
-    </div>
+    </form>
   </dialog>
 
-  <!-- Mobilná navigácia sekcií -->
-  <nav class="dock" aria-label="Sekcie stránky">
-    <a href="#o-garazi" data-nav-link="o-garazi">O garáži</a>
-    <a href="#priestor" data-nav-link="priestor">Priestor</a>
-    <a href="#pribeh" data-nav-link="pribeh">Príbeh</a>
-    <a href="#ako-na-to" data-nav-link="ako-na-to">Ako na to</a>
-  </nav>
+  <!-- KVÍZ -->
+  <dialog class="sheet sheet--quiz" id="quiz" aria-labelledby="quiz-title" data-lenis-prevent>
+    <div class="sheet__head">
+      <h2 class="sheet__title" id="quiz-title">Aká postava si?</h2>
+      <button class="icon-btn" type="button" data-close aria-label="Zavrieť kvíz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="quiz__bar" aria-hidden="true"><span></span></div>
+    <div class="quiz__body"></div>
+  </dialog>
+
+  <div class="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
